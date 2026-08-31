@@ -10,18 +10,20 @@
  */
 namespace Xthiago\PDFVersionConverter\Converter;
 
-use \PHPUnit_Framework_TestCase;
+use PHPUnit\Framework\TestCase;
 use Prophecy\Argument;
-use Symfony\Component\Filesystem\Filesystem;
+use Prophecy\PhpUnit\ProphecyTrait;
 
 /**
  * @author Thiago Rodrigues <xthiago@gmail.com>
  */
-class GhostscriptConverterTest extends PHPUnit_Framework_TestCase
+class GhostscriptConverterTest extends TestCase
 {
+    use ProphecyTrait;
+
     protected $tmp;
 
-    protected function setUp()
+    protected function setUp(): void
     {
         $this->tmp = __DIR__.'/../files/stage/';
 
@@ -29,7 +31,7 @@ class GhostscriptConverterTest extends PHPUnit_Framework_TestCase
             mkdir($this->tmp);
     }
 
-    protected function tearDown()
+    protected function tearDown(): void
     {
     }
 
@@ -51,7 +53,6 @@ class GhostscriptConverterTest extends PHPUnit_Framework_TestCase
                 $file,
                 true
             )
-            ->willReturn(true)
             ->shouldBeCalled()
         ;
 

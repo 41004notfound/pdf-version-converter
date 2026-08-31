@@ -10,13 +10,14 @@
  */
 namespace Xthiago\PDFVersionConverter\Converter;
 
-use \PHPUnit_Framework_TestCase;
+use PHPUnit\Framework\TestCase;
+use RuntimeException;
 use Xthiago\PDFVersionConverter\Guesser\RegexGuesser;
 
 /**
  * @author Thiago Rodrigues <xthiago@gmail.com>
  */
-class GhostscriptConverterCommandTest extends PHPUnit_Framework_TestCase
+class GhostscriptConverterCommandTest extends TestCase
 {
     protected $tmp;
 
@@ -34,7 +35,7 @@ class GhostscriptConverterCommandTest extends PHPUnit_Framework_TestCase
         'v2.0.pdf',
     );
 
-    protected function setUp()
+    protected function setUp(): void
     {
         $this->tmp = __DIR__.'/../files/stage/';
 
@@ -52,7 +53,7 @@ class GhostscriptConverterCommandTest extends PHPUnit_Framework_TestCase
         }
     }
 
-    protected function tearDown()
+    protected function tearDown(): void
     {
         foreach($this->files as $file) {
             unlink($this->tmp . $file);
@@ -87,10 +88,11 @@ class GhostscriptConverterCommandTest extends PHPUnit_Framework_TestCase
      * @param $newVersion
      *
      * @dataProvider invalidFilesProvider
-     * @expectedException RuntimeException
      */
     public function testMustThrowException($invalidFile, $newVersion)
     {
+        $this->expectException(RuntimeException::class);
+
         $tmpFile = $this->tmp .'/'. uniqid('pdf_version_changer_test_') . '.pdf';
 
         $command = new GhostscriptConverterCommand();
@@ -99,11 +101,6 @@ class GhostscriptConverterCommandTest extends PHPUnit_Framework_TestCase
             $tmpFile,
             $newVersion
         );
-
-        $guesser = new RegexGuesser();
-        $version = $guesser->guess($tmpFile);
-
-        $this->assertEquals($version, $newVersion);
     }
 
     /**
