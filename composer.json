@@ -4,7 +4,7 @@
     "keywords": ["pdf", "converter", "version converter", "pdf version converter", "pdf version"],
     "license": "MIT",
     "type": "library",
-    "minimum-stability" : "stable",
+    "minimum-stability": "stable",
     "authors": [
         {
             "name": "Thiago Rodrigues",
@@ -13,10 +13,12 @@
     ],
     "autoload": {
         "psr-4": {
-            "Xthiago\\PDFVersionConverter\\": [
-                "src/",
-                "tests/"
-            ]
+            "Xthiago\\PDFVersionConverter\\": "src/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "Xthiago\\PDFVersionConverter\\": "tests/"
         }
     },
     "require": {
@@ -25,12 +27,23 @@
         "symfony/process": "^5.0 || ^6.0"
     },
     "require-dev": {
-        "phpunit/phpunit": "^9.0",
-        "phpspec/prophecy-phpunit": "^2.0"
+        "friendsofphp/php-cs-fixer": "^3.0",
+        "phpstan/phpstan": "^2.0",
+        "phpunit/phpunit": "^10.5",
+        "phpspec/prophecy-phpunit": "^2.0",
+        "rector/rector": "^2.6"
     },
     "extra": {
         "branch-alias": {
             "dev-master": "1.0-dev"
         }
+    },
+    "scripts": {
+        "cs:fix": "vendor/bin/php-cs-fixer fix",
+        "cs:check": "vendor/bin/php-cs-fixer fix --dry-run --diff",
+        "phpstan": "vendor/bin/phpstan analyse --no-progress",
+        "rector": "vendor/bin/rector process",
+        "rector:check": "vendor/bin/rector process --dry-run",
+        "test": "vendor/bin/phpunit --configuration tests/phpunit.xml --no-coverage"
     }
 }

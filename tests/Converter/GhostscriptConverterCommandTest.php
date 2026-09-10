@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 /*
  * This file is part of the PDF Version Converter.
  *
@@ -8,6 +10,7 @@
  * For the full copyright and license information, please view the LICENSE
  * file that was distributed with this source code.
  */
+
 namespace Xthiago\PDFVersionConverter\Converter;
 
 use PHPUnit\Framework\TestCase;
@@ -19,9 +22,10 @@ use Xthiago\PDFVersionConverter\Guesser\RegexGuesser;
  */
 class GhostscriptConverterCommandTest extends TestCase
 {
-    protected $tmp;
+    protected string $tmp;
 
-    protected $files = array(
+    /** @var list<string> */
+    protected array $files = [
         'text',
         'image.png',
         'v1.0.pdf',
@@ -33,29 +37,31 @@ class GhostscriptConverterCommandTest extends TestCase
         'v1.6.pdf',
         'v1.7.pdf',
         'v2.0.pdf',
-    );
+    ];
 
     protected function setUp(): void
     {
-        $this->tmp = __DIR__.'/../files/stage/';
+        $this->tmp = __DIR__ . '/../files/stage/';
 
-        if (!file_exists($this->tmp))
+        if (!file_exists($this->tmp)) {
             mkdir($this->tmp);
+        }
 
         $this->copyFilesToStageArea();
     }
 
-    protected function copyFilesToStageArea()
+    protected function copyFilesToStageArea(): void
     {
-        foreach($this->files as $file) {
-            if (!copy(__DIR__.'/../files/repo/'. $file, $this->tmp . $file))
+        foreach ($this->files as $file) {
+            if (!copy(__DIR__ . '/../files/repo/' . $file, $this->tmp . $file)) {
                 throw new \RuntimeException("Can't create test file.");
+            }
         }
     }
 
     protected function tearDown(): void
     {
-        foreach($this->files as $file) {
+        foreach ($this->files as $file) {
             unlink($this->tmp . $file);
         }
     }
@@ -68,13 +74,13 @@ class GhostscriptConverterCommandTest extends TestCase
      */
     public function testMustConvertPDFVersionWithSuccess($file, $newVersion)
     {
-        $tmpFile = $this->tmp .'/'. uniqid('pdf_version_changer_test_') . '.pdf';
+        $tmpFile = $this->tmp . '/' . uniqid('pdf_version_changer_test_') . '.pdf';
 
         $command = new GhostscriptConverterCommand();
         $command->run(
             $file,
             $tmpFile,
-            $newVersion
+            $newVersion,
         );
 
         $guesser = new RegexGuesser();
@@ -93,13 +99,13 @@ class GhostscriptConverterCommandTest extends TestCase
     {
         $this->expectException(RuntimeException::class);
 
-        $tmpFile = $this->tmp .'/'. uniqid('pdf_version_changer_test_') . '.pdf';
+        $tmpFile = $this->tmp . '/' . uniqid('pdf_version_changer_test_') . '.pdf';
 
         $command = new GhostscriptConverterCommand();
         $command->run(
             $invalidFile,
             $tmpFile,
-            $newVersion
+            $newVersion,
         );
     }
 
@@ -108,17 +114,17 @@ class GhostscriptConverterCommandTest extends TestCase
      */
     public static function filesProvider()
     {
-        return array(
+        return [
             // file, new version
-            array(__DIR__ . '/../files/stage/v1.1.pdf', '1.4'),
-            array(__DIR__ . '/../files/stage/v1.2.pdf', '1.4'),
-            array(__DIR__ . '/../files/stage/v1.3.pdf', '1.4'),
-            array(__DIR__ . '/../files/stage/v1.4.pdf', '1.4'),
-            array(__DIR__ . '/../files/stage/v1.5.pdf', '1.4'),
-            array(__DIR__ . '/../files/stage/v1.6.pdf', '1.4'),
-            array(__DIR__ . '/../files/stage/v1.7.pdf', '1.4'),
-            array(__DIR__ . '/../files/stage/v2.0.pdf', '1.4'),
-        );
+            [__DIR__ . '/../files/stage/v1.1.pdf', '1.4'],
+            [__DIR__ . '/../files/stage/v1.2.pdf', '1.4'],
+            [__DIR__ . '/../files/stage/v1.3.pdf', '1.4'],
+            [__DIR__ . '/../files/stage/v1.4.pdf', '1.4'],
+            [__DIR__ . '/../files/stage/v1.5.pdf', '1.4'],
+            [__DIR__ . '/../files/stage/v1.6.pdf', '1.4'],
+            [__DIR__ . '/../files/stage/v1.7.pdf', '1.4'],
+            [__DIR__ . '/../files/stage/v2.0.pdf', '1.4'],
+        ];
     }
 
     /**
@@ -126,11 +132,11 @@ class GhostscriptConverterCommandTest extends TestCase
      */
     public static function invalidFilesProvider()
     {
-        return array(
+        return [
             // file, new version
-            array(__DIR__.'/../files/stage/text', '1.4'),
-            array(__DIR__.'/../files/stage/image.png', '1.5'),
-            array(__DIR__.'/../files/stage/dont-exists.pdf', '1.5'),
-        );
+            [__DIR__ . '/../files/stage/text', '1.4'],
+            [__DIR__ . '/../files/stage/image.png', '1.5'],
+            [__DIR__ . '/../files/stage/dont-exists.pdf', '1.5'],
+        ];
     }
 }

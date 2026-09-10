@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 /*
  * This file is part of the PDF Version Converter.
  *
@@ -8,9 +10,10 @@
  * For the full copyright and license information, please view the LICENSE
  * file that was distributed with this source code.
  */
+
 namespace Xthiago\PDFVersionConverter\Guesser;
 
-use \RuntimeException;
+use RuntimeException;
 
 /**
  * Guesser that reads the first 1024 bytes of given PDF file and try find the version with regular expression (regex).
@@ -19,15 +22,13 @@ use \RuntimeException;
  */
 class RegexGuesser implements GuesserInterface
 {
-    /**
-     * {@inheritdoc }
-     */
-    public function guess($file)
+    public function guess(string $file): string
     {
         $version = $this->guessVersion($file);
 
-        if ($version === null)
+        if ($version === null) {
             throw new RuntimeException("Can't guess version. The file '{$file}' is a PDF file?");
+        }
 
         return $version;
     }
@@ -35,27 +36,27 @@ class RegexGuesser implements GuesserInterface
     /**
      * This implementation is not the best, but doesn't require external modules or libs. For now, works fine for me.
      * Inspired by Sameer Borate's snippet http://www.codediesel.com/php/read-the-version-of-a-pdf-in-php/
-     * @param $filename
-     * @return string|null
      */
-    protected function guessVersion($filename)
+    protected function guessVersion(string $filename): ?string
     {
         $fp = @fopen($filename, 'rb');
 
-        if (!$fp) {
-            return 0;
+        if ($fp === false) {
+            return null;
         }
 
-        /* Reset file pointer to the start */
         fseek($fp, 0);
 
-        /* Read 1024 bytes from the start of the PDF */
-        preg_match('/%PDF-(\d\.\d)/', fread($fp,1024), $match);
-
+        $chunk = fread($fp, 1024);
         fclose($fp);
 
-        if (isset($match[1]))
+        if ($chunk === false) {
+            return null;
+        }
+
+        if (preg_match('/%PDF-(\d\.\d)/', $chunk, $match) === 1) {
             return $match[1];
+        }
 
         return null;
     }
